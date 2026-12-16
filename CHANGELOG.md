@@ -620,6 +620,36 @@
 
 # 更新记录
 
+## 1.21.0（2026-12-16，稳定版）
+
+> **本版只做 DSH 0.3.0-rc.3 适配，压缩逻辑一行未改。**
+
+### 为什么必须发这一版
+
+1.20.1 声明 `engines.dsh: ^0.2.0-rc.2`，在 0.3.0-rc.3 上启动即被拒 —— 面板显示「未运行 / 与当前 DSH 版本不兼容」。
+而 Plugin Manager 的「已安装，重启后生效」对这类插件永远等不到生效：它等的是重启，缺的是版本闸门。
+
+### 改了什么
+
+- `cordis.patch.yml` 由 `scripts/make-presets-override.mjs` 从 **0.3.0-rc.3 宿主 asar** 重新生成：四个 preset 的
+  `order`、`tool-office` → `tool-document`、`tool-executor-ptc` → `tool-registry-ptc`、`tool-fs.applyPatch` 移除、
+  `tool-skill` 排除项等随宿主更新（17 增 19 删）。
+- `engines.dsh` 与 4 个 `@deepseek-ai/*` peer 从 `^0.2.0-rc.2` 提到 `^0.3.0-rc.3`
+  （`schemastery ^3.18.4` 不变，0.3 带的 3.20.1 满足）。
+
+### 验证
+
+- 引擎依赖在 0.3 包里仍然导出：`toolPairingBalancedBefore/After`、`BasicCompactionEngine`、`BlockAssembler`、
+  `LlmError`、`createUserMessage`。
+- 隔离沙盒以 `link:` 安装后启动成功（无 `did not activate`）；`--dump-config` 显示四个 preset 都挂上
+  `dsh-gokifu-compact/engine`，`gokifu-ui` 行在位。
+
+### 生成器用法提醒
+
+`make-presets-override.mjs` 必须用**普通 node** 运行。在 Electron 里（`DSH_NODE_EXECUTABLE` +
+`ELECTRON_RUN_AS_NODE=1`）`fs.openSync` 会被 asar 包装接管，把 `.app.asar` 当目录读，报
+`ENOENT, not found in …app.asar`。
+
 ## 1.19.1（2026-11-09，稳定版）
 
 > **本版只修一个 bug，但它是 1.19.0 引进的。**
